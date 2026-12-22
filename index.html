@@ -92,33 +92,43 @@ placeholder="Enter your video topic..."></textarea>
 </div>
 
 <script>
-function generate(){
-let topic=document.getElementById('topic').value.trim();
-if(!topic){alert('Please enter a topic');return;}
+async function generate(){
+  const topic = document.getElementById('topic').value.trim();
+  if(!topic){
+    alert('Please enter a topic');
+    return;
+  }
 
-let category=document.getElementById('category').value;
-let format=document.getElementById('format').value;
-let language=document.getElementById('language').value;
-let duration=document.getElementById('duration').value;
+  const category = document.getElementById('category').value;
+  const format = document.getElementById('format').value;
+  const language = document.getElementById('language').value;
+  const duration = document.getElementById('duration').value;
 
-let plan=
-"VIDEO PRODUCTION BRIEF\n\n"+
-"Topic: "+topic+"\n"+
-"Category: "+category+"\n"+
-"Format: "+format+"\n"+
-"Language: "+language+"\n"+
-"Duration: "+duration+"\n\n"+
-"PRODUCTION TASKS:\n"+
-"1. Write an engaging script.\n"+
-"2. Divide the script into scenes.\n"+
-"3. Create visual prompts for each scene.\n"+
-"4. Prepare voice-over narration.\n"+
-"5. Generate subtitles.\n"+
-"6. Select suitable background music.\n"+
-"7. Edit and export final MP4 video.\n\n"+
-"NOTE: This is a production plan. AI generation and MP4 rendering will be connected in the next development stage.";
+  const result = document.getElementById('result');
+  result.textContent = 'AI is creating your video script... Please wait.';
 
-document.getElementById('result').textContent=plan;
+  try {
+    const response = await fetch(
+      'https://ai-video-api.waseem0369665.workers.dev/',
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          topic, category, format, language, duration
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || 'API request failed');
+    }
+
+    result.textContent = data.result || 'No result returned';
+  } catch(error) {
+    result.textContent = 'Error: ' + error.message;
+  }
 }
 function copyPlan(){
 let text=document.getElementById('result').textContent;
